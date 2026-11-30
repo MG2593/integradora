@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dispositivos | Integradora Flask</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #52606d;
+      --line: #d9e2ec;
+      --accent: #0b6e4f;
+      --accent-soft: #e3f5ee;
+      --warn: #9a3412;
+      --warn-bg: #fff7ed;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: #102a43;
+      color: #fff;
+      padding: 1rem 1.5rem;
+    }
+    header h1 { margin: 0 0 0.25rem; font-size: 1.35rem; }
+    header p { margin: 0; color: #bcccdc; font-size: 0.95rem; }
+    nav {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+    }
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+    nav a.active, nav a:hover { background: rgba(255,255,255,0.12); }
+    main {
+      max-width: 980px;
+      margin: 1.25rem auto 2rem;
+      padding: 0 1rem;
+      display: grid;
+      gap: 1rem;
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 1rem 1.1rem;
+    }
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+    .flash {
+      background: var(--accent-soft);
+      border: 1px solid #9ed5bf;
+      color: #03543f;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      list-style: none;
+    }
+    .flash li { margin: 0.15rem 0; }
+    .warn {
+      background: var(--warn-bg);
+      border: 1px solid #fdba74;
+      color: var(--warn);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 0.35rem 0.75rem;
+      margin: 0;
+    }
+    dt { color: var(--muted); font-weight: 600; }
+    dd { margin: 0; }
+    form {
+      display: grid;
+      gap: 0.6rem;
+      max-width: 420px;
+    }
+    label { font-size: 0.9rem; color: var(--muted); }
+    input, select, textarea, button {
+      font: inherit;
+      padding: 0.45rem 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      width: fit-content;
+    }
+    button:hover { filter: brightness(1.05); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      padding: 0.45rem 0.35rem;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .grid-2 {
+      display: grid;
+      gap: 1rem;
+    }
+    @media (min-width: 800px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+    pre {
+      background: #f0f4f8;
+      padding: 0.6rem;
+      border-radius: 4px;
+      overflow: auto;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Integradora Flask — Dispositivos y red</h1>
+    <p>Mapeo, inventario, simulación de IP y reportes (sin consola).</p>
+    <nav>
+      <a class="active" href="{{ url_for('vista_dispositivos') }}">Dispositivos</a>
+      <a href="{{ url_for('vista_incidencias') }}">Incidencias</a>
+    </nav>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash">
+          {% for category, message in messages %}
+            <li>{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <section>
+      <h2>1. Información del dispositivo local</h2>
+      <p class="muted">Equivale a la opción 1 del menú de consola.</p>
+      <dl>
+        {% for clave, valor in info_red.items() %}
+          <dt>{{ clave }}</dt>
+          <dd>{{ valor }}</dd>
+        {% endfor %}
+      </dl>
+      <form method="post" style="margin-top: 0.85rem;">
+        <input type="hidden" name="accion" value="guardar_dispositivo">
+        <fieldset>
+          <legend>Campos que se guardarán</legend>
+          <label><input type="checkbox" name="campos_dispositivo" value="hostname" checked> Hostname</label>
+          <label><input type="checkbox" name="campos_dispositivo" value="ip" checked> IP</label>
+          <label><input type="checkbox" name="campos_dispositivo" value="mac" checked> MAC</label>
+          <label><input type="checkbox" name="campos_dispositivo" value="system" checked> Sistema operativo</label>
+        </fieldset>
+        <button type="submit">Guardar info en Network_Logs.jsonl</button>
+      </form>
+    </section>
+
+    <div class="grid-2">
+      <section>
+        <h2>2. Escanear / mapear red</h2>
+        <p class="muted">Simulación de hosts. Guarda en Inventario_Red.jsonl.</p>
+        <form method="post">
+          <input type="hidden" name="accion" value="escanear">
+          <label for="cantidad">Cantidad de hosts</label>
+          <input id="cantidad" name="cantidad" type="number" min="1" value="3">
+          <label for="rango_red">Rango IPv4 (CIDR)</label>
+          <input id="rango_red" name="rango_red" value="192.168.1.0/24" required>
+          <button type="submit">Ejecutar escaneo simulado</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>7. Generar tráfico simulado</h2>
+        <form method="post">
+          <input type="hidden" name="accion" value="simular_trafico">
+          <label for="cantidad_eventos">Cantidad de eventos</label>
+          <input id="cantidad_eventos" name="cantidad_eventos" type="number" min="1" value="50">
+          <button type="submit">Generar logs</button>
+        </form>
+      </section>
+    </div>
+
+    <section>
+      <h2>Eventos bloqueados</h2>
+      {% if bloqueados %}
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Origen</th>
+              <th>Destino</th>
+              <th>Protocolo</th>
+              <th>Puerto</th>
+              <th>Latencia (ms)</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for evento in bloqueados %}
+              <tr>
+                <td>{{ evento.get('timestamp', '') }}</td>
+                <td>{{ evento.get('ip_origen', 'N/D') }}</td>
+                <td>{{ evento.get('ip_destino', 'N/D') }}</td>
+                <td>{{ evento.get('protocolo', 'N/D') }}</td>
+                <td>{{ evento.get('puerto_destino', 'N/D') }}</td>
+                <td>{{ evento.get('latencia_ms', 'N/D') }}</td>
+                <td>{{ evento.get('estado', 'N/D') }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted">No hay eventos con estado BLOQUEADO.</p>
+      {% endif %}
+    </section>
+
+    <section>
+      <h2>3. Inventario de dispositivos</h2>
+      <p class="muted">Hosts activos: {{ inventario_activos }}</p>
+      <form method="get">
+        <label for="buscar_ip">Buscar por IP</label>
+        <input id="buscar_ip" name="buscar_ip" value="{{ request.args.get('buscar_ip', '') }}">
+        <label for="estado_inventario">Filtrar por estado</label>
+        <select id="estado_inventario" name="estado_inventario">
+          <option value="">Todos</option>
+          <option value="activo" {% if request.args.get('estado_inventario') == 'activo' %}selected{% endif %}>Activo</option>
+          <option value="inactivo" {% if request.args.get('estado_inventario') == 'inactivo' %}selected{% endif %}>Inactivo</option>
+        </select>
+        <button type="submit">Filtrar inventario</button>
+      </form>
+      {% if inventario %}
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Hostname</th>
+              <th>IP</th>
+              <th>MAC</th>
+              <th>Puerto</th>
+              <th>Latencia (ms)</th>
+              <th>Estado</th>
+              <th>Duplicado</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in inventario %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ item.get('hostname', 'N/D') }}</td>
+                <td>{{ item.get('ip', 'N/D') }}</td>
+                <td>{{ item.get('mac', 'N/D') }}</td>
+                <td>{{ item.get('puerto_abierto', 'N/D') }}</td>
+                <td>{{ item.get('latencia_ms', 'N/D') }}</td>
+                <td>{{ item.get('estado', 'N/D') }}</td>
+                <td>{{ 'Sí' if item.get('duplicado') else 'No' }}</td>
+                <td>{{ item.get('timestamp', '') }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted">No hay hosts que coincidan. Ejecuta un escaneo o cambia los filtros.</p>
+      {% endif %}
+    </section>
+
+    <section>
+      <h2>4. Configurar IP (simulado)</h2>
+      <div class="warn">
+        <strong>Advertencia:</strong> no cambies la IP real en equipos del laboratorio.
+        Este formulario solo simula el proceso y guarda un registro.
+      </div>
+      <form method="post" style="margin-top: 0.85rem;">
+        <input type="hidden" name="accion" value="configurar_ip">
+        <label for="interfaz">Interfaz</label>
+        <input id="interfaz" name="interfaz" value="Ethernet">
+        <label for="nueva_ip">Nueva IP</label>
+        <input id="nueva_ip" name="nueva_ip" value="192.168.1.50">
+        <label for="mascara">Máscara</label>
+        <input id="mascara" name="mascara" value="255.255.255.0">
+        <label for="gateway">Gateway</label>
+        <input id="gateway" name="gateway" value="192.168.1.1">
+        <button type="submit">Simular cambio de IP</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>6. Reportes</h2>
+      <dl>
+        <dt>Total logs</dt>
+        <dd>{{ reportes.total_logs }}</dd>
+        <dt>Bloqueados</dt>
+        <dd>{{ reportes.bloqueados }}</dd>
+        <dt>Inventario</dt>
+        <dd>{{ reportes.total_inventario }}</dd>
+      </dl>
+      <p class="muted">Tipos en Network_Logs:</p>
+      <ul>
+        {% for tipo, cantidad in reportes.tipos_logs.items() %}
+          <li>{{ tipo }}: {{ cantidad }} ({{ reportes.porcentajes_tipos_logs.get(tipo, 0) }}%)</li>
+        {% else %}
+          <li class="muted">Sin datos aún.</li>
+        {% endfor %}
+      </ul>
+      {% if reportes.ultimo_log %}
+        <p class="muted">Último log:</p>
+        <pre>{{ reportes.ultimo_log }}</pre>
+      {% endif %}
+      <p class="muted">Últimos 5 registros de Network_Logs:</p>
+      {% if reportes.ultimos_logs %}
+        <ol>
+          {% for registro in reportes.ultimos_logs %}
+            <li><pre>{{ registro | tojson(indent=2) }}</pre></li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="muted">Sin registros recientes.</p>
+      {% endif %}
+      <p class="muted">Últimos 5 registros del inventario:</p>
+      {% if reportes.ultimos_inventario %}
+        <ol>
+          {% for registro in reportes.ultimos_inventario %}
+            <li><pre>{{ registro | tojson(indent=2) }}</pre></li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="muted">Sin registros recientes en el inventario.</p>
+      {% endif %}
+      <p class="muted">IPs duplicadas en el inventario:</p>
+      {% if reportes.ips_duplicadas %}
+        <ul>
+          {% for ip in reportes.ips_duplicadas %}
+            <li>{{ ip }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">No se detectaron IPs duplicadas.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
